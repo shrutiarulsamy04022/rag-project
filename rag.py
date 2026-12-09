@@ -6,7 +6,7 @@ from sentence_transformers import SentenceTransformer
 
 DATA_DIR = "data"
 OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL_NAME = "llama3.2:3b"
+MODEL_NAME = "llama3.2:1b"
 CHUNK_SIZE = 600
 OVERLAP = 100
 TOP_K = 4
@@ -59,7 +59,7 @@ def ask_llm(question, hits):
         "If the answer is not in the context, say you don't know.\n\n"
         f"Context:\n{context}\n\nQuestion: {question}\nAnswer:"
     )
-    r = requests.post(OLLAMA_URL, json={"model": MODEL_NAME, "prompt": prompt, "stream": False}, timeout=300)
+    r = requests.post(OLLAMA_URL, json={"model": MODEL_NAME, "prompt": prompt, "stream": False}, timeout=900)
     r.raise_for_status()
     return r.json()["response"].strip()
 
@@ -86,3 +86,10 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+
+
+
+
