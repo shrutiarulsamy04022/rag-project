@@ -1,0 +1,43 @@
+Document Q&A Assistant Using RAG
+
+1. Problem and Dataset
+Companies store large volumes of documents, and finding answers manually is slow. This project builds a small RAG system that answers questions from documents using only open-source tools. The dataset has two documents: a Wikipedia article on Photosynthesis and a Wikipedia article on the Solar System.
+
+2. Pipeline
+- Load: documents are read from the data/ folder as plain text.
+- Chunk: a custom character-based chunker with 600-character chunks and 100-character overlap (no LangChain). The index holds 4 chunks in total.
+- Embed: sentence-transformers/all-MiniLM-L6-v2 (normalized embeddings).
+- Index: FAISS IndexFlatIP (exact cosine similarity).
+- Retrieve: top-4 chunks per question.
+- Generate: local llama3.2:3b through Ollama, with a prompt that limits answers to the retrieved context and says "I don't know" when the context is insufficient.
+
+3. Model Choices
+The embedding model is small and fast on CPU. The LLM is 3B so it runs on a laptop, with the trade-off of slow first responses and weaker instruction following.
+
+4. Evaluation
+Ten questions were tested manually.
+
+| # | Question | Result |
+|---|---|---|
+| 1 | What is photosynthesis? | Correct |
+| 2 | What is the Solar System? | Correct |
+| 3 | Sun's share of the Solar System's mass | Wrong ("I don't know", fact is in the article) |
+| 4 | Where does the Solar System's energy come from? | Correct |
+| 5 | What does photosynthesis produce? | Partial (oxygen only, sugars missing) |
+| 6 | What is the Milky Way? | Correct |
+| 7 | Which organisms perform photosynthesis? | Correct |
+| 8 | How old is the Solar System? | Correct |
+| 9 | Which planets are terrestrial? | Wrong ("I don't know", query had typo "terrestrail") |
+| 10 | What is the heliosphere? | Correct |
+
+Score: 7 correct, 1 partial, 2 wrong.
+
+5. Limitations
+- Only 2 documents and 4 chunks, so top-4 retrieval covers nearly the whole corpus and the Source line always shows both files.
+- Fixed-size chunking can split a sentence across chunks, which may explain the missed facts in Q3 and Q9.
+- Typos in the question affect retrieval (Q9).
+- The 3B LLM is slow on a laptop and sometimes gives partial answers.
+- Evaluation is manual; no precision/recall metric.
+
+6. Future Work
+Sentence-aware chunking, a larger document set, a reranker, and a larger LLM when hardware allows.
