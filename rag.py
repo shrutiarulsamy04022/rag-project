@@ -6,7 +6,7 @@ from sentence_transformers import SentenceTransformer
 
 DATA_DIR = "data"
 OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL_NAME = "llama3.2:1b"
+MODEL_NAME = "llama3.2:3b"
 CHUNK_SIZE = 600
 OVERLAP = 100
 TOP_K = 4
@@ -86,10 +86,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
-
-
-
-
